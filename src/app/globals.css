@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/**
+ * Design tokens.
+ *
+ * Every colour in the app resolves through a *semantic* token — `--surface`,
+ * `--gain`, `--text-secondary` — never a raw hex. That is what makes the light
+ * and dark themes a single switch rather than a second stylesheet, and it means
+ * a palette change happens here and nowhere else.
+ *
+ * The palette is deliberately restrained: near-neutral slate greys carry the
+ * structure, so the only saturated colours on screen are the green and red of
+ * gain and loss, which is the one thing a portfolio table needs to communicate
+ * at a glance.
+ */
+
+:root,
+:root[data-theme="light"] {
+  /* Surfaces — sunken page, raised cards, and a recessed tone for table headers */
+  --surface-sunken: #f7f8fa;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #f2f4f7;
+  --surface-hover: #f9fafb;
+
+  /* Hairline borders rather than shadows: denser, calmer at table scale */
+  --border-subtle: #eaecf0;
+  --border-strong: #d0d5dd;
+
+  --text-primary: #101828;
+  --text-secondary: #475467;
+  --text-tertiary: #98a2b3;
+
+  /* Semantic pair. Both clear 4.5:1 against their own surface token. */
+  --gain: #067647;
+  --gain-surface: #ecfdf3;
+  --gain-border: #abefc6;
+  --loss: #b42318;
+  --loss-surface: #fef3f2;
+  --loss-border: #fecdca;
+
+  --accent: #175cd3;
+  --accent-surface: #eff8ff;
+  --accent-contrast: #ffffff;
+
+  --warning: #b54708;
+  --warning-surface: #fffaeb;
+
+  --focus-ring: #84caff;
+
+  /* Medal tints for the top three performers */
+  --medal-gold: #eaaa08;
+  --medal-silver: #98a2b3;
+  --medal-bronze: #b54708;
+}
+
+:root[data-theme="dark"] {
+  --surface-sunken: #0b0f17;
+  --surface: #131a24;
+  --surface-raised: #1a2331;
+  --surface-muted: #1a2331;
+  --surface-hover: #1e2836;
+
+  --border-subtle: #1f2a37;
+  --border-strong: #344054;
+
+  --text-primary: #f9fafb;
+  --text-secondary: #98a2b3;
+  --text-tertiary: #667085;
+
+  /* Lightened so they stay legible on dark surfaces — the light-theme greens
+     would fail contrast here. */
+  --gain: #47cd89;
+  --gain-surface: #053321;
+  --gain-border: #085d3a;
+  --loss: #f97066;
+  --loss-surface: #55160c;
+  --loss-border: #912018;
+
+  --accent: #84caff;
+  --accent-surface: #102a56;
+  --accent-contrast: #0b0f17;
+
+  --warning: #fdb022;
+  --warning-surface: #4e1d09;
+
+  --focus-ring: #2e90fa;
+
+  --medal-gold: #fdb022;
+  --medal-silver: #d0d5dd;
+  --medal-bronze: #e07b3c;
+}
+
+/* Expose the tokens to Tailwind so `bg-surface`, `text-secondary`,
+   `border-subtle` etc. work as ordinary utilities. */
+@theme inline {
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-tertiary: var(--text-tertiary);
+
+  --color-gain: var(--gain);
+  --color-gain-surface: var(--gain-surface);
+  --color-gain-border: var(--gain-border);
+  --color-loss: var(--loss);
+  --color-loss-surface: var(--loss-surface);
+  --color-loss-border: var(--loss-border);
+
+  --color-accent: var(--accent);
+  --color-accent-surface: var(--accent-surface);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+
+  --color-medal-gold: var(--medal-gold);
+  --color-medal-silver: var(--medal-silver);
+  --color-medal-bronze: var(--medal-bronze);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  background: var(--surface-sunken);
+  /* Stops the page width shifting when a tab's content is short enough to
+     remove the scrollbar — very visible when switching Holdings/Analytics. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Money and percentages must line up vertically down a column. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* One visible focus treatment everywhere, so keyboard users are never lost. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/**
+ * Price tick flash.
+ *
+ * A brief wash of colour when a price changes, so movement is noticeable
+ * without the user staring at the number. Deliberately subtle and short —
+ * 26 rows flashing hard every 15 seconds would be unbearable.
+ */
+@keyframes tick-gain {
+  0% { background-color: var(--gain-surface); }
+  100% { background-color: transparent; }
+}
+@keyframes tick-loss {
+  0% { background-color: var(--loss-surface); }
+  100% { background-color: transparent; }
+}
+.tick-up { animation: tick-gain 1.1s ease-out; }
+.tick-down { animation: tick-loss 1.1s ease-out; }
+
+/* Slow pulse on the "market live" dot. */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.live-dot { animation: live-pulse 2s ease-in-out infinite; }
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in { animation: fade-in 0.35s ease-out; }
+
+/* Respect the OS setting: no flashing, pulsing or fading for anyone who has
+   asked for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
