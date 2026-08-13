@@ -26,7 +26,13 @@ export const metadata: Metadata = {
     "Live portfolio dashboard with prices from Yahoo Finance and fundamentals from Google Finance.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+// Typed explicitly rather than with Next's generated LayoutProps, which does
+// not exist until the first build and so breaks typecheck on a fresh clone.
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
