@@ -10,6 +10,11 @@ Next.js (App Router), TypeScript, Tailwind CSS, TanStack Table, Recharts.
 > delayed**. The dashboard states this on screen rather than implying live
 > prices. See [TECHNICAL.md](TECHNICAL.md).
 
+| Document | What's in it |
+| --- | --- |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | How the code is structured, and what each design decision cost |
+| [TECHNICAL.md](TECHNICAL.md) | The data-source problems — rate limits, scraping, mismatched identifiers — and how each was solved |
+
 ---
 
 ## Getting started
@@ -140,6 +145,11 @@ The `lib` modules above have no network, no clock and no React. The money
 calculations, ranking rules and filtering logic can each be read and tested on
 their own, so a bug in a data provider cannot be mistaken for a bug in the
 arithmetic.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) covers the layer boundaries this rests on,
+and the trade-off behind each decision — server-side-only data access, SSE with
+a polling fallback, an in-memory cache, filtering in pure functions rather than
+table features — including where each one stops working.
 
 ---
 
